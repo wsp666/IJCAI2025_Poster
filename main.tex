@@ -1,0 +1,346 @@
+ % \documentclass[landscape,paperwidth=48in,paperheight=36in,fontscale=0.3]{baposter}
+\documentclass[a0paper, portrait, fontscale=0.35]{baposter}
+
+\begin{document}
+
+\begin{poster}{
+ % Show grid to help with alignment
+ grid=false,
+ columns=4,
+ % Column spacing
+ colspacing=0.7em,
+ % Color style
+ headerColorOne=mypurple,
+ borderColor=mypurple,
+ % Format of textbox
+ textborder=faded,
+ % Format of text header
+ headerborder=open,
+ headershape=roundedright,
+ headershade=plain,
+ background=none,
+ bgColorOne=cyan!10!white,
+ headerheight=0.10\textheight}
+ {
+    \makebox[0.005\textwidth]{}
+    \includegraphics[width=0.07\linewidth]{logo/hust_icon.png}
+    % \\
+    \makebox[0.005\textwidth]{}
+    \includegraphics[width=0.06\linewidth]{logo/whu_icon.png}
+ }
+% Title
+{
+    \\[0.3em]\sc\huge\bf SDDiff: Boost Radar Perception via Spatial-Doppler Diffusion
+}
+% Authors
+{
+\vspace{0.3em} Shengpeng Wang$^{1}$ \enspace Xin Luo$^{1}$ \enspace Yulong Xie$^1$ \enspace Wei Wang$^2$ \\[0.2em]
+{$^1$Huazhong University of Science and Technology \enspace$^2$Wuhan University}
+}
+% University logo
+{
+    \begin{tabular}{c}
+        \raisebox{-0.9\height}{\includegraphics[width=0.14\linewidth]{logo/ijcai_logo.png}}\\[0.5em]
+        \raisebox{-0.5\height}{\includegraphics[width=0.12\linewidth]{logo/link.pdf}\hspace{0.002\linewidth}\includegraphics[height=0.05\linewidth]{paper_figs/link_myweb.png}}
+    \end{tabular}
+}
+\headerbox{\bf\color{ctitle}Overview}{name=summary,column=0,row=0,span=1}{
+    \begin{minipage}[c]{\textwidth}
+    \textbf{\color{blue}3D Radar Perception}: 
+    \begin{itemize} 
+        \item \textit{Sensory:} Point cloud extraction~(PCE)
+        \item \textit{Cognitive:} Ego velocity estimation~(EVE)
+    \end{itemize}
+    \textbf{\color{blue}Traditional methods} treat these two tasks independently,
+    which may neglect the interplay between radar’s spatial and Doppler domain features, potentially introducing additional bias.
+
+    \textbf{\color{blue}Observation}: An \textcolor{imptext}{\textbf{underlying correlation}} between 3D radar points and ego velocity, which \textcolor{imptext}{\textbf{offers reciprocal benefits}} for PCE and EVE.
+
+    \textbf{\color{blue}Spatial-Doppler Diffusion~(SDDiff)} model is designed to fully unlock such inspiring potential through \textbf{three key innovations}: 
+        \begin{itemize}
+
+            \item A tractable and flexible SDDR is conceived that bridges heterogeneous modalities and \textcolor{imptext}{\textbf{mitigates sample imbalance in the spatial occupancy distribution}}.
+
+            \item A directional spatial diffusion process, guided by radar priors, is devised to mitigate generation ambiguity instead of starting from uninformed Gaussian white noise, which \textcolor{imptext}{\textbf{facilitates spatial-consistent and domain-invariant representation learning}}.
+
+            \item Iterative Doppler Refinement is designed to \textcolor{imptext}{\textbf{enhance the model’s adaptability to density variations and ghosting effects}}.
+        \end{itemize} 
+    \end{minipage}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\headerbox{\bf\color{ctitle}Insight}{name=insight,column=1,row=0,span=1}{
+\begin{minipage}{0.6\linewidth}
+\textbf{\color{blue}Observation:}
+\vspace{0.5em}
+\end{minipage}
+
+Accurate ego velocity helps filter or refine points aligned with Doppler velocity. In turn, PCE can further enhance EVE accuracy.
+
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{paper_figs/DopplerVelocityDistribution2.pdf}
+\end{minipage}
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{paper_figs/motivation_velocity_error5.pdf}
+\end{minipage}
+\vspace{0.5em}
+
+
+\begin{minipage}{\linewidth}
+\textbf{\color{blue}Spatial Doppler Domain Representation:}
+\vspace{0.5em}
+\end{minipage}
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{paper_figs/cone.pdf}
+\end{minipage}
+\vspace{0.5em}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\headerbox{\bf\color{ctitle}Experiments}{name=results,column=2,row=0,span=2}{
+\begin{minipage}{0.23\linewidth}
+\textbf{\color{blue}Loss Function:}
+\end{minipage}
+\begin{minipage}{0.7\linewidth}
+\centering
+\begin{gather*}
+    \mathcal{L} _{\mathrm{SDDNet}}= \highlight[mathcolor2]{\mathcal{L} _{\mathrm{Spatial}}} + \omega \highlight[mygreen]{\mathcal{L} _{\mathrm{Doppler}}}
+\end{gather*}
+\end{minipage}
+
+\begin{equation*}
+    \mathcal{L} _{\mathrm{Spatial}}=\underset{\boldsymbol{x}_t,\boldsymbol{u}_0}{\mathbb{E} }\left[ \frac{\lambda _{t}^{2}}{2\alpha _{t}^{2}\beta _{t-1}^{2}}\highlight[mathcolor2]{||\boldsymbol{\epsilon }-\boldsymbol{\epsilon }_{\boldsymbol{\theta }}\left( \boldsymbol{x}_t,\boldsymbol{u}_0 \right) ||}\right] ,\,
+    \mathcal{L} _{\mathrm{Doppler}}=\underset{\boldsymbol{M}_t,\boldsymbol{v}_t}{\mathbb{E}}\left[ \frac{\lambda _{t}^{2}\bar{\alpha}_{t-1}^{2}}{2\beta _{t}^{2}\beta _{t-1}^{2}}\highlight[mygreen]{||\boldsymbol{v}^{ego}-f_{\psi}\left( \boldsymbol{M}_t\odot \boldsymbol{v} \right) || } \right]
+ \end{equation*}
+
+\begin{minipage}{0.49\linewidth}
+\textbf{\color{blue}Data Collection Platform:}
+\end{minipage}
+\begin{minipage}{0.49\linewidth}
+\textbf{\color{blue}Analysis on Effectiveness and Reliability:}
+\end{minipage}
+
+\begin{minipage}{0.5\linewidth}
+\centering
+    \includegraphics[width=.99\linewidth]{paper_figs/setup.pdf}
+    \vspace{0.2em}
+\end{minipage}
+ \begin{minipage}{0.48\linewidth}
+ \centering
+    \includegraphics[width=.99\linewidth]{paper_figs/scatter_font.pdf}
+    \vspace{0.2em}
+\end{minipage}
+
+\begin{minipage}{0.9\linewidth}
+\textbf{\color{blue}PCE Performance Results:}
+\vspace{0.5em}
+\end{minipage}
+\begin{minipage}{.99\linewidth}
+\centering
+    \fontsize{6.8}{6.8}\selectfont
+    \begin{tabular}{@{\hskip 8pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c@{\hskip 6pt}c}
+        \toprule[0.5pt]
+        \toprule
+        \multirow{2}{*}{ \makecell{Object Dense   \\ Detection Methods} }&
+        \multicolumn{2}{c}{Classroom}& \multicolumn{2}{c}{Armyroom} &\multicolumn{2}{c}{Hallways}&\multicolumn{2}{c}{Labroom}&\multicolumn{2}{c}{Aspen\_room}
+        &\multicolumn{2}{c}{Outdoors}&\multicolumn{2}{c}{Longboard} \cr
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+        \cmidrule(lr){6-7}
+        \cmidrule(lr){8-9}
+        \cmidrule(lr){10-11}
+        \cmidrule(lr){12-13}
+        \cmidrule(lr){14-15}
+        & EMD $\downarrow $ & CD $\downarrow $& EMD $\downarrow $& CD $\downarrow $& EMD $\downarrow $& CD $\downarrow $& EMD & CD $\downarrow $& EMD $\downarrow $& CD $\downarrow $& EMD $\downarrow $& CD $\downarrow $& EMD $\downarrow $& CD$\downarrow $\cr
+        \cmidrule(lr){1-15}
+        
+        
+        {OS-CFAR} & 1.03 & 1.09 & 1.06 & 1.05 & 1.15 & 1.18 & 1.07 & 1.29 & 1.19 & 1.28 & 1.54 & 1.37  & 4.26 & 3.57\cr
+        {RPDNet} & 0.97 & 0.85 & 1.31 & 1.07 & 1.40 & 1.10 & 1.09 & 1.01 & 1.30 & 1.08 & 1.69 & 1.24 & 2.29 & 1.67\cr
+        {RadarHD}$^\dag$ & 0.57 & 0.53 & 0.77 & 0.76 & 1.63 & 1.29 & 1.40 & 1.11 & 0.85 & 0.77 & 3.20 & 2.28 & 4.55 & 3.95 \cr
+        {RadarDiff}$^\dag$ & 0.72 & 0.54 & 0.87 & 0.68 & 1.46 & 1.03 & 1.13 & 0.83 & 1.32 & 0.89 & 2.14 & 1.45 & 4.16 & 2.73\cr
+        {Modified 3D-Diff} & 0.58 & 0.56 & 0.77 & 0.77 & 0.85 & 0.84 & 0.90 & 0.89 & 0.88 & 0.88 & 1.32 & 1.29 & 1.20 & 1.12 \cr
+        \rowcolor{rowcolor} \textbf{SDDiff (Ours)} &  {\textbf{0.25}} &  {\textbf{0.24}} &  {\textbf{0.31}} &  {\textbf{0.31 }}&  {\textbf{0.56}} &  {\textbf{0.64}}&  {\textbf{0.47}} &  {\textbf{0.53}} &  {\textbf{0.38}} &  {\textbf{0.38}}& {\textbf{0.75}}& {\textbf{0.80}}  &  {\textbf{0.81}} &  {\textbf{0.88}}\cr
+        \bottomrule
+        \bottomrule[0.5pt]
+    \end{tabular}\vspace{0cm}
+\fontsize{8}{8}\selectfont{(a)~Point Cloud Extraction results on the Coloradar Dataset test split. $^\dag$ indicates 2D methods for distinction}
+    \fontsize{6.8}{6.8}\selectfont
+    \begin{tabular}{c@{\hskip 10pt}c@{\hskip 6pt}c@{\hskip 10pt}c@{\hskip 10pt}c@{\hskip 6pt}c@{\hskip 10pt}c@{\hskip 10pt}c@{\hskip 6pt}c@{\hskip 10pt}c@{\hskip 10pt}c@{\hskip 6pt}c@{\hskip 10pt}c}
+        \toprule[0.5pt]
+        \toprule
+        \multirow{3}{*}{ \makecell{Object Dense   \\ Detection Methods} }&
+        \multicolumn{6}{c}{Indoors}& \multicolumn{6}{c}{Outdoors} \cr
+        \cmidrule(lr){2-7}
+        \cmidrule(lr){8-13}
+        & \makecell{EMD$\downarrow $ \\ (50\%)} & \makecell{CD$\downarrow $ \\ (50\%)} & \makecell{MHD$\downarrow $ \\ (50\%)} & \makecell{EMD$\downarrow $ \\ (90\%)} & \makecell{CD$\downarrow $ \\ (90\%)} & \makecell{MHD$\downarrow $ \\ (90\%)} & \makecell{EMD$\downarrow $ \\ (50\%)} & \makecell{CD$\downarrow $ \\ (50\%)} & \makecell{MHD$\downarrow $ \\ (50\%)}& \makecell{EMD$\downarrow $ \\ (90\%)} & \makecell{CD$\downarrow $ \\ (90\%)} & \makecell{MHD$\downarrow $ \\ (90\%)} \cr
+        \cmidrule(lr){1-13}
+        
+        
+         {OS-CFAR} & 0.78 & 1.01 & 0.88 & 1.23 & 1.62 & 1.54 & 2.32 & 2.21 & 2.36 & 4.72 & 4.57 & 5.51 \cr
+         {RPDNet} & 0.96 & 0.91 & 0.83 & 1.46 & 1.53 & 1.34 & 1.51 & 1.39 & 1.30 & 2.63 & 2.01 & 2.49 \cr
+         {RadarHD$^\dag$} & 0.55 & 0.51 & 0.36 & 1.03 & 0.89 & 0.64 & 1.91 & 1.53 & 1.57 & 4.43 & 3.24 & 5.32 \cr
+         {RadarDiff$^\dag$} & 0.54 & 0.77 & 0.31 & 1.22 & 2.01 & 1.56 & 1.63 & 1.68 & 1.68 & 3.35&3.25&3.33 \cr
+         {Modified 3D-Diff} & 0.42 & 0.41 & 0.33 & 1.14 & 0.98 & 0.81 & 0.79 & 0.76 & 0.64 & 2.05&1.16&1.86 \cr
+        \rowcolor{rowcolor} \textbf{SDDiff (Ours)}  & \textbf{0.33} & \textbf{0.33} & \textbf{0.21} & \textbf{0.79} & {\textbf{0.79}} & \textbf{0.44}& \textbf{0.62} & \textbf{0.61} & \textbf{0.50} & \textbf{0.85}&\textbf{0.84}&\textbf{0.75} \cr
+        \bottomrule
+        \bottomrule[0.5pt]
+    \end{tabular}
+\fontsize{8}{8}\selectfont{(b)~Point Cloud Similarity Comparison at different percentiles on datasets collected from real-world scenarios}
+\vspace{0.5em}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\vspace{0.5em}
+\textbf{\color{blue}PCE Qualitative Results:}
+\vspace{0.5em}
+\end{minipage}
+\begin{minipage}{0.99\linewidth}
+    \begin{minipage}{\linewidth}
+    \centering
+    \includegraphics[width=.99\linewidth]{paper_figs/gallery_2.pdf}
+    \end{minipage}
+\end{minipage}
+
+\begin{minipage}{0.6\linewidth}
+\vspace{0.5em}
+\textbf{\color{blue}EVE Performance Results:}
+\vspace{0.5em}
+\end{minipage}
+\begin{minipage}{0.35\linewidth}
+\vspace{0.5em}
+\textbf{{\color{blue}Ablation Studies:}}
+\vspace{0.5em}
+\end{minipage}
+
+\begin{minipage}{.6\linewidth}
+\centering
+    \fontsize{6.8}{6.8}\selectfont
+    \begin{tabular}{c@{\hskip 4pt}c@{\hskip 5pt}c@{\hskip 4pt}c@{\hskip 4pt}c@{\hskip 4pt}c@{\hskip 4pt}c}
+        \toprule[0.5pt]
+        \toprule
+        \multirow{2}{*}{\makecell{EVE\\ Methods} }&
+        \multirow{2}{*}{\makecell{MAE$\downarrow $\\ ($\cdot$ m/s)} }&
+        \multicolumn{5}{c}{Cumulative Density of Error/\%~(Indoors/Outdoors)~$\uparrow$} \cr
+        \cmidrule(lr){3-7}
+        & & $\le$0.05m/s & $\le$0.1m/s & $\le$0.15m/s & $\le$0.2m/s & $\le$0.25m/s \cr
+        \cmidrule(lr){1-7}
+        {ICP} & 0.60/0.77 & 5/6 & 12/10 & 17/15 & 23/20 & 29/25  \cr
+         {RANSAC} & 0.31/0.57 &  {\textbf{35}}/\underline{13} & \underline{55}/\underline{27} & 63/\underline{37} & 66/\underline{44} & 67/47  \cr
+        {RadarEVE}  & 0.13/0.27 & 29/8 & 51/14 & \underline{66}/22 & \underline{79}/36 & \underline{87}/\underline{50} \cr
+        \rowcolor{rowcolor} \textbf{SDDiff} &  {\textbf{0.09}}/{\textbf{0.11}} & \underline{31}/{\textbf{29}} &  {\textbf{59}}/{\textbf{55}} &  {\textbf{78}}/{\textbf{74}}&  {\textbf{89}}/{\textbf{86}} &  {\textbf{95}}/{\textbf{93}}\cr
+        \bottomrule
+        \bottomrule[0.5pt]
+    \end{tabular}
+\end{minipage}
+\begin{minipage}{.35\linewidth}
+\centering
+    \fontsize{6.8}{6.8}\selectfont
+    \begin{tabular}{@{\hskip 5pt}c@{\hskip 5pt}c@{\hskip 5pt}c@{\hskip 5pt}c@{\hskip 5pt}c@{\hskip 5pt}c@{\hskip 5pt}c}
+        \toprule[0.5pt]
+        \toprule
+        \textbf{PCE} &
+        \textbf{EVE} &
+        \makecell{\textbf{VPR}\\(\%)$\uparrow$} &
+        \makecell{\textbf{SRL}\\(\%)$\uparrow$} &
+        \makecell{\textbf{EGD} \\ ($\times$)$\uparrow$}  &
+        \makecell{\textbf{V.E.}\\(m/s)$\downarrow$ }&
+        \makecell{\textbf{Speed} \\ ($\times$)$\uparrow$} \cr
+        \cmidrule(lr){1-7}
+        
+        \CheckmarkBold & \XSolidBrush & 65.5 & 69.2 & 0.98 & - & 3.13 \cr
+        \XSolidBrush & \CheckmarkBold & - & - & - & 0.11/0.37 & -  \cr
+        \CheckmarkBold & \CheckmarkBold & 77.1 & 79.6 & 1.17 & 0.09/0.11 & 2.57 \cr
+        \bottomrule
+        \bottomrule[0.5pt]
+    \end{tabular}
+\end{minipage}
+
+
+\begin{minipage}{0.34\linewidth}
+\vspace{0.5em}
+\textbf{\color{blue}Multi-Frame Results:}
+\vspace{0.5em}
+\end{minipage}
+
+\begin{minipage}{0.67\linewidth}
+\includegraphics[width=.99\linewidth]{paper_figs/poster_gallery2.pdf}
+\end{minipage}
+\begin{minipage}{0.3\linewidth}
+\vspace{0.5em}
+\textbf{\color{blue}References:}
+\vspace{0.5em}
+    \fontsize{7.8}{7.8}\selectfont
+\begin{enumerate}[label={[\arabic*]}]
+    \item Cheng \textit{et al}. A novel radar point cloud generation
+method for robot environment perception. \textit{IEEE TRO} 22.
+    \item Prabhakara \textit{et al}. High resolution point clouds from mmwave radar. \textit{ICRA} 23.
+    \item Zhang \textit{et al}. Towards dense and accurate radar perception via efficient cross-modal diffusion model. \textit{IEEE RAL} 24.
+    \item Pang \textit{et al}. A spatial-temporal transformer network for radar-only moving object segmentation and ego-velocity estimation. \textit{AAAI} 24.
+\end{enumerate}
+
+\vspace{0.5em}
+\textbf{\color{blue}Contact:}
+\vspace{0.5em}
+
+\includegraphics[width=.99\linewidth]{paper_figs/contacme.png}
+\end{minipage}
+
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\headerbox{\bf\color{ctitle}Spatial-Doppler Diffusion Model~(SDDiff)}{name=method,column=0,row=0.33,span=2}{
+\textbf{\color{blue}Pipeline of SDDiff:}\\
+\begin{minipage}{\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{paper_figs/overview_plus.pdf}
+\end{minipage}
+
+\begin{tcolorbox}[resultblock, enhanced, title={{Forward Process}}]
+\textit{Given the directional diffusion process with control signal $\bm{u_0}$, sampling the state ${{\bm{x}}_t}$ at an arbitrary timestep $t$ are expressed in closed form:}
+
+\begin{minipage}{.68\linewidth}
+\begin{align}\label{forward}
+q({{\bm{x}}_t}|{{\bm{x}}_{t - 1}},{{\bm{u}}_0}): = {\cal N}({{\bm{x}}_t};{\alpha _t}{{\bm{x}}_{t - 1}} + (1 - {\alpha _t}){{\bm{u}}_0},\lambda _t^2{\bf{I}})
+\end{align}
+\begin{align}\label{forwardone}
+\highlight[mathcolor]{q({{\bm{x}}_t}|{{\bm{x}}_0},{{\bm{u}}_0}) := {\cal N}({{\bm{x}}_t};\prod_{k = 1}^t {{\alpha _k}} {{\bm{x}}_0} + (1 - \prod_{k = 1}^t {{\alpha _k}} ){{\bm{u}}_0}, \beta^2_t {\bf{I}})}
+    \end{align}
+\textit{where} $\beta^2_t=\sum_{k = 1}^t {{{\bar \alpha _t^2}}\lambda _k^2/{{\bar \alpha _k^2}}}$ \textit{and} $\bar \alpha _n=\prod_{i = 1}^n {{\alpha _i}}$.
+\end{minipage}
+\begin{minipage}{.3\linewidth}
+    \centering
+    \includegraphics[width=.99\linewidth]{paper_figs/path4.pdf}
+\end{minipage}
+\includegraphics[width=.99\linewidth]{paper_figs/temp2.pdf}
+
+\end{tcolorbox}
+\vspace{0.1em}
+\begin{tcolorbox}[resultblock, enhanced, title={{Reverse Process}}]
+\textit{With the forward process defined in Eqn.~\ref{forwardone}, the posterior distribution of the latent variable is tractable when conditioned on $\bm{x}_0$ and radar's prior $\bm{u}_0$, and is given in explicit form as:}
+\begin{minipage}{.68\linewidth}
+\begin{equation}
+\highlight[mathcolor2]{p\left( \boldsymbol{x}_{t-1}|\boldsymbol{x}_t,\boldsymbol{x}_0,\boldsymbol{u}_0 \right) \propto \exp \left( -\frac{\left( \boldsymbol{x}_{t-1}-\boldsymbol{ \tilde{\mu}_t  } (\bm{x}_{0,t},\bm{u}_0) \right) ^2}{2\sigma_t ^2} \right)}
+\end{equation}
+\begin{equation}
+    \begin{aligned}
+where \,\, \boldsymbol{\tilde{\mu}_t }&=\frac{\alpha _t\beta _{t-1}^{2}}{\beta _{t}^{2}}\boldsymbol{x}_t+\frac{\beta _{t}^{2}-\alpha _t\beta _{t-1}^{2}-\lambda _{t}^{2}\bar{\alpha}_{t-1}}{\beta _{t}^{2}}\boldsymbol{u}_0\\
+&+{\lambda _{t}^{2}\bar{\alpha}_{t-1}}\boldsymbol{x}_0/{\beta _{t}^{2}} \,\, 
+and \,\, \sigma_t ^2=\lambda _{t}^{2}\beta _{t-1}^{2}/\beta _{t}^{2}\\
+\end{aligned}
+\end{equation}
+\end{minipage}
+\begin{minipage}{.3\linewidth}
+    \centering
+    \includegraphics[width=.99\linewidth]{paper_figs/path3.pdf}
+\end{minipage}
+\includegraphics[width=.99\linewidth]{paper_figs/temp.pdf}
+
+\end{tcolorbox}
+
+}
+\end{poster}
+\end{document}
