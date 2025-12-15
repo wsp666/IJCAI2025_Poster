@@ -1,7 +1,7 @@
 # [IJCAI 2025] SDDiff Poster.
 This repository contains the poster (and its TeX code) for our paper "SDDiff: Boost Radar Perception via Spatial-Doppler Diffusion" in SDDiff 2025.
 
-## Sneak Peek
+## SDDiff
 
 ![poster](/logo/ijcai.png)
 
